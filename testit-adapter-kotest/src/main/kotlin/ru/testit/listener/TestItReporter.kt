@@ -65,6 +65,7 @@ class TestItReporter(
     }
 
     override suspend fun afterProject() {
+        writer.onAfterProject()
     }
 
 
