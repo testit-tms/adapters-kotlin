@@ -81,7 +81,7 @@ jobs:
           echo "TMS_TEST_RUN_ID=$(<${{ env.TEMP_FILE }})" >> $GITHUB_ENV
       - name: Test
         run: |
-          export SYNC_STORAGE_VERSION=$(grep -o 'SYNC_STORAGE_VERSION = "[^"]*"' testit-kotlin-commons/src/main/kotlin/ru/testit/services/syncstorage/SyncStorageRunner.kt | cut -d'"' -f2)
+          export SYNC_STORAGE_VERSION=$(grep -o 'VERSION_FLOOR = "[^"]*"' testit-kotlin-commons/src/main/kotlin/ru/testit/services/syncstorage/SyncStorageRunner.kt | cut -d'"' -f2)
         
           cd kotlin-examples/kotest-adapter
           chmod +x ./gradlew
@@ -118,7 +118,7 @@ jobs:
       - name: Test importRealtime=false
         run: |
           export TMS_IMPORT_REALTIME=false
-          export SYNC_STORAGE_VERSION=$(grep -o 'SYNC_STORAGE_VERSION = "[^"]*"' testit-kotlin-commons/src/main/kotlin/ru/testit/services/syncstorage/SyncStorageRunner.kt | cut -d'"' -f2)
+          export SYNC_STORAGE_VERSION=$(grep -o 'VERSION_FLOOR = "[^"]*"' testit-kotlin-commons/src/main/kotlin/ru/testit/services/syncstorage/SyncStorageRunner.kt | cut -d'"' -f2)
         
           cd kotlin-examples/kotest-adapter
           chmod +x ./gradlew
@@ -157,10 +157,16 @@ jobs:
 
       - name: Test Adapter Mode 2
         run: |
-
           export TMS_ADAPTER_MODE=2
 
           cd kotlin-examples/kotest-adapter
+
+          # Prior wait-completion may exit SS; Mode 2 attaches to a live process.
+          if ! curl -sf http://127.0.0.1:49152/health >/dev/null; then
+            nohup .caches/syncstorage-linux-amd64 --testRunId ${{ env.TMS_TEST_RUN_ID }} --port 49152 \
+              --baseURL ${{ env.TMS_URL }} --privateToken ${{ env.TMS_PRIVATE_TOKEN }} >> service.log 2>&1 &
+            sleep 1
+          fi
 
           ./gradlew test --no-daemon || true
 
