@@ -103,6 +103,11 @@ class TestItWriter () {
         adapterManager.onBlockCompleted()
     }
 
+    /** Project teardown: wait-completion for owned Sync Storage (not mid-run). */
+    fun onAfterProject() {
+        adapterManager.completeSyncStorage()
+    }
+
     /**
      * Do nothing in step flow. 
      * Checks for registered extensions and register them in Test IT.
