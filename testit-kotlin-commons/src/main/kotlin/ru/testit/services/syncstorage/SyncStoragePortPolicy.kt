@@ -14,12 +14,11 @@ object SyncStoragePortPolicy {
         healthOk: Boolean,
         runningTestRunId: String?,
         myTestRunId: String,
-        allowForeignAttach: Boolean = false,
     ): SyncStoragePortAction {
         if (!healthOk) return SyncStoragePortAction.START_NEW
         if (runningTestRunId.isNullOrEmpty()) return SyncStoragePortAction.ATTACH
         if (runningTestRunId == myTestRunId) return SyncStoragePortAction.ATTACH
-        if (allowForeignAttach) return SyncStoragePortAction.ATTACH
+        // Foreign testRunId → next port (never attach / never kill).
         return SyncStoragePortAction.TRY_NEXT
     }
 

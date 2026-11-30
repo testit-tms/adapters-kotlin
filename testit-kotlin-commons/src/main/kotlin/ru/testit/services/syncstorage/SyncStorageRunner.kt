@@ -32,7 +32,6 @@ class SyncStorageRunner(
     port: String? = DEFAULT_PORT.toString(),
     private val baseUrl: String? = null,
     private val privateToken: String? = null,
-    private val allowForeignAttach: Boolean = false,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
@@ -86,7 +85,6 @@ class SyncStorageRunner(
                     healthOk = healthOk,
                     runningTestRunId = runningId,
                     myTestRunId = testRunId,
-                    allowForeignAttach = allowForeignAttach,
                 )
 
                 if (action == SyncStoragePortAction.TRY_NEXT) {
@@ -101,12 +99,7 @@ class SyncStorageRunner(
                 }
 
                 if (action == SyncStoragePortAction.ATTACH) {
-                    if (!runningId.isNullOrEmpty() && runningId != testRunId) {
-                        logger.warn(
-                            "Attaching to sync-storage on port $port with foreign " +
-                                "testRunId=$runningId (mine=$testRunId)"
-                        )
-                    } else if (runningId == null) {
+                    if (runningId == null) {
                         logger.warn(
                             "Existing sync-storage on port $port does not report testRunId in /health; " +
                                 "compatibility cannot be verified. Current testRunId: $testRunId"
@@ -138,21 +131,6 @@ class SyncStorageRunner(
                 }
 
                 cleanupFailedSpawn()
-
-                if (allowForeignAttach && isHealthy()) {
-                    val foreignId = fetchHealthTestRunId()
-                    logger.warn(
-                        "Start race on port $candidate (health.testRunId=${foreignId ?: "?"}); " +
-                            "attaching (allowForeignAttach)"
-                    )
-                    isExternal = true
-                    if (tryRegister()) {
-                        isRunning = true
-                        return true
-                    }
-                    isExternal = false
-                }
-
                 logger.info("Could not start sync-storage on port $candidate; trying next")
             }
 
@@ -213,16 +191,13 @@ class SyncStorageRunner(
 
     /**
      * Master waits for Work X; then destroys owned child. Call once from project teardown.
-     * External/CI SS and Mode 2 (`allowForeignAttach`): no wait — CI curl owns it.
+     * External/CI SS: no wait — CI curl owns completion.
      */
     fun completeProcessing() {
         stopKeepAlive()
         if (!isRunning) return
-        if (isExternal || allowForeignAttach || !isMaster) {
+        if (isExternal || !isMaster) {
             isRunning = false
-            if (!isExternal && allowForeignAttach) {
-                destroyOwnedProcess()
-            }
             return
         }
         waitCompletion()

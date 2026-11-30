@@ -23,10 +23,6 @@ class SyncStoragePortPolicyTest {
             SyncStoragePortAction.TRY_NEXT,
             SyncStoragePortPolicy.resolvePortAction(true, "b", "a"),
         )
-        assertEquals(
-            SyncStoragePortAction.ATTACH,
-            SyncStoragePortPolicy.resolvePortAction(true, "b", "a", allowForeignAttach = true),
-        )
     }
 
     @Test
