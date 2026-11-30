@@ -1,7 +1,7 @@
 import org.gradle.api.tasks.testing.logging.TestLogEvent
 
 group = "ru.testit"
-version = "2.1.2-TMS-6.0"
+version = "2.1.3-TMS-6.0"
 
 plugins {
     kotlin("jvm") version "2.0.20"

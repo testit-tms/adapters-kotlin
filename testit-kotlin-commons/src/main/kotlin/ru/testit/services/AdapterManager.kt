@@ -80,7 +80,7 @@ class AdapterManager(
                 testRunId = testRunId,
                 port = port,
                 baseUrl = url,
-                privateToken = token
+                privateToken = token,
             )
 
             if (runner.start()) {
@@ -624,10 +624,23 @@ class AdapterManager(
 
     /**
      * Notify Sync Storage that a block of tests has completed.
-     * Should be called after all tests finish.
+     * Mid-run: stop keep-alive only — do not wait-completion / destroy SS.
      */
     fun onBlockCompleted() {
         setWorkerStatus("completed")
+    }
+
+    /**
+     * Project/suite teardown: wait for Work X on owned SS, then destroy child.
+     * External/CI SS skips wait (CI curl owns completion).
+     */
+    fun completeSyncStorage() {
+        val runner = syncStorageRunner ?: return
+        try {
+            runner.completeProcessing()
+        } catch (e: Exception) {
+            LOGGER.warn("Error completing Sync Storage: ${e.message}")
+        }
     }
 
     private fun setWorkerStatus(status: String) {
