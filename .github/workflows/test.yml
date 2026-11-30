@@ -161,7 +161,7 @@ jobs:
 
           cd kotlin-examples/kotest-adapter
 
-          # Prior wait-completion may exit SS; Mode 2 attaches to a live process.
+          # Prior wait-completion may exit SS; restart so preferred port is usable.
           if ! curl -sf http://127.0.0.1:49152/health >/dev/null; then
             nohup .caches/syncstorage-linux-amd64 --testRunId ${{ env.TMS_TEST_RUN_ID }} --port 49152 \
               --baseURL ${{ env.TMS_URL }} --privateToken ${{ env.TMS_PRIVATE_TOKEN }} >> service.log 2>&1 &

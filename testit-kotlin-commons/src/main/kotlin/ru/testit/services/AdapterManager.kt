@@ -81,7 +81,6 @@ class AdapterManager(
                 port = port,
                 baseUrl = url,
                 privateToken = token,
-                allowForeignAttach = adapterConfig.getMode() == AdapterMode.NEW_TEST_RUN,
             )
 
             if (runner.start()) {
@@ -633,7 +632,7 @@ class AdapterManager(
 
     /**
      * Project/suite teardown: wait for Work X on owned SS, then destroy child.
-     * External / Mode 2 attach skips wait (CI curl owns completion).
+     * External/CI SS skips wait (CI curl owns completion).
      */
     fun completeSyncStorage() {
         val runner = syncStorageRunner ?: return
