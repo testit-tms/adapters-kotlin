@@ -1,5 +1,5 @@
 group = "ru.testit"
-version = "2.2.2"
+version = "2.2.3"
 
 plugins {
     kotlin("jvm") version "2.0.20"
