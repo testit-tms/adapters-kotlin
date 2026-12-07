@@ -19,6 +19,7 @@ env:
   JAVA_VERSION: 17
   PYTHON_VERSION: 3.12
   TEMP_FILE: tmp/output.txt
+  FILTER_FILE: tmp/filter.txt
   TMS_ADAPTER_MODE: 1
   TMS_CERT_VALIDATION: false
   TMS_PRIVATE_TOKEN: ${{ secrets.TESTIT_PRIVATE_TOKEN }}
@@ -58,6 +59,7 @@ jobs:
       TMS_CONFIGURATION_ID: ${{ secrets[matrix.configuration_id] }}
       TMS_PROJECT_ID: ${{ secrets[matrix.project_id] }}
       TMS_TEST_RUN_NAME: ${{ matrix.project_name }} TestRun
+      SUBSET_IDS_FILE: api-validator-dotnet/ci/mode0/${{ matrix.project_name }}/external-ids.txt
     steps:
       - name: Checkout adapters-kotlin
         uses: actions/checkout@v5
@@ -211,6 +213,52 @@ jobs:
           export TMS_TEST_RUN_ID=skip
           dotnet test --configuration Debug --no-build --filter "FullyQualifiedName!~ClearProjectAutoTests" --logger:"console;verbosity=detailed" api-validator-dotnet
 
-      # Mode 0: not supported for kotlin adapter.
-      # Filter: skipped — kotlin-examples has no stable ExternalId annotations (only hashed IDs in Expected).
-      # testit-cli from PyPI; mode0/filter deferred until stable ExternalIds exist.
+      # --- autotests_filter + mode 1 (no Mode 0 for kotlin) ---
+      - name: Create filled TestRun Filter (update)
+        run: |
+          pip install ./testit-cli
+          mkdir -p tmp
+          testit testrun create launch \
+            --url "${{ env.TMS_URL }}" \
+            --token "${{ env.TMS_PRIVATE_TOKEN }}" \
+            --project-id "${{ env.TMS_PROJECT_ID }}" \
+            --configuration-id "${{ env.TMS_CONFIGURATION_ID }}" \
+            --autotest-external-ids-file "${GITHUB_WORKSPACE}/${{ env.SUBSET_IDS_FILE }}" \
+            --testrun-name "${{ matrix.project_name }} Filter" \
+            --output "${{ env.TEMP_FILE }}"
+          echo "TMS_TEST_RUN_ID=$(<${{ env.TEMP_FILE }})" >> $GITHUB_ENV
+          testit autotests_filter \
+            --url "${{ env.TMS_URL }}" \
+            --token "${{ env.TMS_PRIVATE_TOKEN }}" \
+            --configuration-id "${{ env.TMS_CONFIGURATION_ID }}" \
+            --testrun-id "$(<${{ env.TEMP_FILE }})" \
+            --framework kotest \
+            --output "${{ env.FILTER_FILE }}"
+          echo "Filter file:" && cat "${{ env.FILTER_FILE }}"
+
+      - name: Test with autotests_filter (update)
+        run: |
+          export TMS_ADAPTER_MODE=1
+
+          cd kotlin-examples/kotest-adapter
+
+          pkill -f '[s]yncstorage-linux-amd64.*--port 49152' || true
+          sleep 1
+
+          nohup .caches/syncstorage-linux-amd64 --testRunId ${{ env.TMS_TEST_RUN_ID }} --port 49152 \
+            --baseURL ${{ env.TMS_URL }} --privateToken ${{ env.TMS_PRIVATE_TOKEN }} > service.log 2>&1 &
+
+          sleep 1
+          curl -v http://127.0.0.1:49152/health || true
+
+          FILTER="$(cat ../../${{ env.FILTER_FILE }})"
+          ./gradlew test --no-daemon $FILTER || true
+
+          sleep 1
+          curl -v http://127.0.0.1:49152/wait-completion?testRunId=${{ env.TMS_TEST_RUN_ID }} --max-time 100 || true
+          cat service.log
+
+      - name: Validate Filter (update)
+        run: |
+          export TMS_EXPECTED_EXTERNAL_IDS_FILE="${GITHUB_WORKSPACE}/${{ env.SUBSET_IDS_FILE }}"
+          dotnet test --configuration Debug --no-build --filter "FullyQualifiedName!~ClearProjectAutoTests" --logger:"console;verbosity=detailed" api-validator-dotnet
