@@ -252,7 +252,8 @@ jobs:
           curl -v http://127.0.0.1:49152/health || true
 
           FILTER="$(cat ../../${{ env.FILTER_FILE }})"
-          ./gradlew test --no-daemon $FILTER || true
+          # FILTER has --tests "pkg.Class.*" (leading quote from kotest externalKey); eval so shell honors it
+          eval "./gradlew test --no-daemon $FILTER" || true
 
           sleep 1
           curl -v http://127.0.0.1:49152/wait-completion?testRunId=${{ env.TMS_TEST_RUN_ID }} --max-time 100 || true
