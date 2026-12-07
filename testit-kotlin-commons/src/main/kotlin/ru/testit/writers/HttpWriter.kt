@@ -37,7 +37,17 @@ class HttpWriter(
             val existingId = resolveTestResultId(testResultCommon)
             if (existingId != null) {
                 testResults[testResultCommon.uuid!!] = existingId
+                // Sync-storage cut path: TMS gets InProgress only; Work X / writeTests finalize later.
                 if (testResultCommon.itemStatus == ItemStatus.INPROGRESS) {
+                    return
+                }
+                // create launch / filled run: finalize InProgress via POST (sets RunByUserId).
+                // PUT-only leaves RunByUserId null — happens when sync cut already used by another test.
+                if (isInProgressInTms(existingId)) {
+                    val model = Converter.testResultToAutoTestResultsForTestRunModel(
+                        testResultCommon, UUID.fromString(config.configurationId))
+                    val ids = apiClient.sendTestResults(config.testRunId, listOf(model))
+                    testResults[testResultCommon.uuid!!] = UUID.fromString(ids[0])
                     return
                 }
                 updateTestResult(existingId, testResultCommon, null, null)
