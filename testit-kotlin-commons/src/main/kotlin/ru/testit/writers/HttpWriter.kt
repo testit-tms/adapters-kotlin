@@ -114,9 +114,11 @@ class HttpWriter(
 
                 val autoTestUpdateApiModel = Converter.autoTestModelToAutoTestUpdateApiModel(
                     autoTestModel = model,
+                    links = null,
+                    isFlaky = model.isFlaky,
                     setup = beforeClass,
                     teardown = afterClass,
-                    isFlaky = model.isFlaky,
+                    externalKey = testResult.externalKey.takeIf { it.isNotBlank() },
                     layer = testResult.layer,
                 )
 
