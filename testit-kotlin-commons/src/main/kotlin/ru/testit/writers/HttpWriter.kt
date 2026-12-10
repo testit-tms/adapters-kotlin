@@ -245,13 +245,20 @@ class HttpWriter(
             val autoTestUpdateApiModel = when {
                 beforeFinish != null && afterFinish != null -> {
                     Converter.autoTestModelToAutoTestUpdateApiModel(
-                        autotest, beforeFinish, afterFinish, autotest.isFlaky, testResult.layer)
+                        autoTestModel = autotest,
+                        links = null,
+                        isFlaky = autotest.isFlaky,
+                        setup = beforeFinish,
+                        teardown = afterFinish,
+                        externalKey = testResult.externalKey.takeIf { it.isNotBlank() },
+                        layer = testResult.layer,
+                    )
                 }
                 testResult.itemStatus == ItemStatus.FAILED -> {
                     Converter.autoTestModelToAutoTestUpdateApiModel(
                         autoTestModel = autotest,
                         links = Converter.convertPutLinks(testResult.linkItems),
-                        externalKey = testResult.externalKey,
+                        externalKey = testResult.externalKey.takeIf { it.isNotBlank() },
                         isFlaky = autotest.isFlaky,
                         layer = testResult.layer,
                     )
@@ -270,8 +277,17 @@ class HttpWriter(
                 Converter.testResultToAutoTestPostModel(testResult, UUID.fromString(config.projectId)))
             if (beforeFinish != null && afterFinish != null) {
                 val created = apiClient.getAutoTestByExternalId(testResult.externalId!!)!!
-                apiClient.updateAutoTest(Converter.autoTestModelToAutoTestUpdateApiModel(
-                    created, beforeFinish, afterFinish, created.isFlaky, testResult.layer))
+                apiClient.updateAutoTest(
+                    Converter.autoTestModelToAutoTestUpdateApiModel(
+                        autoTestModel = created,
+                        links = null,
+                        isFlaky = created.isFlaky,
+                        setup = beforeFinish,
+                        teardown = afterFinish,
+                        externalKey = testResult.externalKey.takeIf { it.isNotBlank() },
+                        layer = testResult.layer,
+                    )
+                )
             }
         }
 
