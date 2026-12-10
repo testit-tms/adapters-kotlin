@@ -126,7 +126,10 @@ jobs:
             sleep "$sleep_secs"
           done
 
+      # TODO(TMS-38946): restore Clear after externalKey refresh is stable.
+      # Soft-delete Clear + reuse projectId can revive AT with stale quoted externalKey.
       - name: Clear Project AutoTests
+        if: false
         env:
           TMS_TEST_RUN_ID: skip
         run: |
