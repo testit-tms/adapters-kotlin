@@ -7,7 +7,9 @@ plugins {
     signing
 }
 
-group = "ru.testit"
+// CI: -PciPublishGroup=com.github.testit-tms.adapters-kotlin → mavenLocal under JitPack GAV
+val publishGroup = (findProperty("ciPublishGroup") as String?) ?: "ru.testit"
+group = publishGroup
 
 java {
     withJavadocJar()
@@ -31,7 +33,7 @@ kotlin {
 }
 
 configure(subprojects) {
-    group = "ru.testit"
+    group = publishGroup
     version = version
 
     apply(plugin = "java")

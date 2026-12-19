@@ -8,7 +8,6 @@ import ru.testit.models.TestResultCommon
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class ConverterLayerTest {
@@ -45,7 +44,7 @@ class ConverterLayerTest {
     fun update_alwaysSendsResetLayerFalse() {
         val model = Converter.testResultToAutoTestPutModel(testResult(), projectId, null)
 
-        assertFalse(model.resetLayer)
+        assertEquals(false, model.resetLayer)
         assertNull(model.layer)
     }
 
@@ -55,7 +54,7 @@ class ConverterLayerTest {
 
         val model = Converter.testResultToAutoTestPutModel(result, projectId, null)
 
-        assertFalse(model.resetLayer)
+        assertEquals(false, model.resetLayer)
         assertEquals(TestLayers.E2E, model.layer?.name)
         assertEquals(LayerSource.Run, model.layer?.source)
     }
@@ -73,7 +72,7 @@ class ConverterLayerTest {
             layer = result.layer,
         )
 
-        assertFalse(model.resetLayer)
+        assertEquals(false, model.resetLayer)
         assertEquals(TestLayers.UI, model.layer?.name)
     }
 

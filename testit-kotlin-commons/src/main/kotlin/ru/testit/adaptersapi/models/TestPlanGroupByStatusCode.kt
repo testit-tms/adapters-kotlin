@@ -22,28 +22,20 @@ import com.squareup.moshi.JsonClass
 /**
  * 
  *
- * @param id 
- * @param parameterKeyId 
- * @param `value` Value of the parameter
- * @param name Key of the parameter
+ * @param statusCode Code of the test point status
+ * @param `value` Number of test points with the status code
  */
 
 
-data class ParameterShortApiResult (
+data class TestPlanGroupByStatusCode (
 
-    @Json(name = "id")
-    val id: java.util.UUID,
+    /* Code of the test point status */
+    @Json(name = "statusCode")
+    val statusCode: kotlin.String,
 
-    @Json(name = "parameterKeyId")
-    val parameterKeyId: java.util.UUID,
-
-    /* Value of the parameter */
+    /* Number of test points with the status code */
     @Json(name = "value")
-    val `value`: kotlin.String,
-
-    /* Key of the parameter */
-    @Json(name = "name")
-    val name: kotlin.String
+    val `value`: kotlin.Long
 
 ) {
 

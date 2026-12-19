@@ -23,14 +23,14 @@ import com.squareup.moshi.JsonClass
 /**
  * Model of auto test layer for use in requests.
  *
- * @param name Name of the test pyramid layer.              Available layers:              * Unit * Component * API * UI * E2E * Contract
+ * @param name Name of the test pyramid layer.                Available layers:                * Unit  * Component  * API  * UI  * E2E  * Contract
  * @param source Source of the test pyramid layer.
  */
 
 
 data class LayerApiModel (
 
-    /* Name of the test pyramid layer.              Available layers:              * Unit * Component * API * UI * E2E * Contract */
+    /* Name of the test pyramid layer.                Available layers:                * Unit  * Component  * API  * UI  * E2E  * Contract */
     @Json(name = "name")
     val name: kotlin.String,
 

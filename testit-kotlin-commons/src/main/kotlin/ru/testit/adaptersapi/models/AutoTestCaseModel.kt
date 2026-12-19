@@ -15,7 +15,6 @@
 
 package ru.testit.kotlin.adaptersapi.models
 
-import ru.testit.kotlin.adaptersapi.models.ParameterShortApiResult
 
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
@@ -23,18 +22,15 @@ import com.squareup.moshi.JsonClass
 /**
  * 
  *
- * @param id 
- * @param parameters 
+ * @param globalId Global ID of the auto test case
  */
 
 
-data class IterationApiResult (
+data class AutoTestCaseModel (
 
-    @Json(name = "id")
-    val id: java.util.UUID,
-
-    @Json(name = "parameters")
-    val parameters: kotlin.collections.List<ParameterShortApiResult>? = null
+    /* Global ID of the auto test case */
+    @Json(name = "globalId")
+    val globalId: kotlin.Long
 
 ) {
 

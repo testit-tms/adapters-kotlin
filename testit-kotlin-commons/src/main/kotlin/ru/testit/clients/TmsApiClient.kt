@@ -7,6 +7,9 @@ import ru.testit.kotlin.adaptersapi.apis.AutoTestsApi
 import ru.testit.kotlin.adaptersapi.apis.TestResultsApi
 import ru.testit.kotlin.adaptersapi.apis.TestRunsApi
 import ru.testit.kotlin.adaptersapi.infrastructure.ApiClient
+import ru.testit.kotlin.adaptersapi.infrastructure.ClientError
+import ru.testit.kotlin.adaptersapi.infrastructure.ClientException
+import ru.testit.kotlin.adaptersapi.infrastructure.ServerError
 import ru.testit.kotlin.adaptersapi.models.*
 import ru.testit.properties.TestRunMetadataParser
 import ru.testit.utils.HtmlEscapeUtils
@@ -259,13 +262,41 @@ class TmsApiClient(private val clientConfiguration: ClientConfiguration) : ru.te
     @Synchronized
     override fun updateAutoTest(model: AutoTestUpdateApiModel) {
         val escapedModel = HtmlEscapeUtils.escapeHtmlInObject(model) ?: model
-        autoTestsApi.adaptersAutoTestsPut(escapedModel)
+        try {
+            autoTestsApi.adaptersAutoTestsPut(escapedModel)
+        } catch (e: ClientException) {
+            LOGGER.error(
+                "updateAutoTest failed for externalId={}: {} body: {}",
+                model.externalId,
+                e.message,
+                clientErrorBody(e),
+            )
+            throw e
+        }
     }
 
     @Synchronized
     override fun createAutoTest(model: AutoTestCreateApiModel): String {
         val escapedModel = HtmlEscapeUtils.escapeHtmlInObject(model) ?: model
-        return requireNotNull(autoTestsApi.adaptersAutoTestsPost(escapedModel).id.toString())
+        return try {
+            requireNotNull(autoTestsApi.adaptersAutoTestsPost(escapedModel).id.toString())
+        } catch (e: ClientException) {
+            LOGGER.error(
+                "createAutoTest failed for externalId={}: {} body: {}",
+                model.externalId,
+                e.message,
+                clientErrorBody(e),
+            )
+            throw e
+        }
+    }
+
+    private fun clientErrorBody(e: ClientException): Any? {
+        return when (val response = e.response) {
+            is ClientError<*> -> response.body
+            is ServerError<*> -> response.body
+            else -> null
+        }
     }
 
     @Synchronized

@@ -15,7 +15,6 @@
 
 package ru.testit.kotlin.adaptersapi.models
 
-import ru.testit.kotlin.adaptersapi.models.IterationApiResult
 import ru.testit.kotlin.adaptersapi.models.LinkShortApiResult
 import ru.testit.kotlin.adaptersapi.models.WorkItemPriorityModel
 import ru.testit.kotlin.adaptersapi.models.WorkItemSourceTypeModel
@@ -40,7 +39,6 @@ import com.squareup.moshi.JsonClass
  * @param priority Work Item priority level
  * @param sourceType Work Item priority level
  * @param isDeleted Flag determining whether Work Item is deleted
- * @param iterations Set of iterations related to Work Item
  * @param links Set of links related to Work Item
  * @param attributes Work Item attributes
  * @param tagNames Array of tag names of Work Item
@@ -100,10 +98,6 @@ data class WorkItemShortApiResult (
     /* Flag determining whether Work Item is deleted */
     @Json(name = "isDeleted")
     val isDeleted: kotlin.Boolean,
-
-    /* Set of iterations related to Work Item */
-    @Json(name = "iterations")
-    val iterations: kotlin.collections.List<IterationApiResult>,
 
     /* Set of links related to Work Item */
     @Json(name = "links")
