@@ -22,15 +22,20 @@ import com.squareup.moshi.JsonClass
 /**
  * 
  *
- * @param id Unique identifier of the automated test case
+ * @param status Name of the test point status
+ * @param `value` Number of test points with the status
  */
 
 
-data class AutoTestCaseApiModel (
+data class TestPlanGroupByStatus (
 
-    /* Unique identifier of the automated test case */
-    @Json(name = "id")
-    val id: java.util.UUID
+    /* Name of the test point status */
+    @Json(name = "status")
+    val status: kotlin.String,
+
+    /* Number of test points with the status */
+    @Json(name = "value")
+    val `value`: kotlin.Long
 
 ) {
 

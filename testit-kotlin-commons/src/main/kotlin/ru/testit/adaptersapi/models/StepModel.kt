@@ -25,6 +25,7 @@ import com.squareup.moshi.JsonClass
  *
  * @param id 
  * @param workItem Nested shared steps are allowed
+ * @param steps Filled for auto test cases from the linked autotest
  * @param action 
  * @param expected 
  * @param testData 
@@ -41,6 +42,10 @@ data class StepModel (
     /* Nested shared steps are allowed */
     @Json(name = "workItem")
     val workItem: SharedStepModel? = null,
+
+    /* Filled for auto test cases from the linked autotest */
+    @Json(name = "steps")
+    val steps: kotlin.collections.List<StepModel>? = null,
 
     @Json(name = "action")
     val action: kotlin.String? = null,

@@ -21,6 +21,8 @@ import okhttp3.HttpUrl
 
 import ru.testit.kotlin.adaptersapi.models.CreateWorkItemApiModel
 import ru.testit.kotlin.adaptersapi.models.ProblemDetails
+import ru.testit.kotlin.adaptersapi.models.TestResultHistoryReportApiResult
+import ru.testit.kotlin.adaptersapi.models.UpdateWorkItemApiModel
 import ru.testit.kotlin.adaptersapi.models.ValidationProblemDetails
 import ru.testit.kotlin.adaptersapi.models.WorkItemApiResult
 import ru.testit.kotlin.adaptersapi.models.WorkItemSelectApiModel
@@ -138,6 +140,159 @@ open class WorkItemsApi(basePath: kotlin.String = defaultBasePath, client: Call.
     }
 
     /**
+     * GET /adapters/workItems/{id}/testResults/history
+     * Get test results history of work item
+     * 
+     * @param id 
+     * @param from Take results from this date (optional)
+     * @param to Take results until this date (optional)
+     * @param configurationIds Identifiers of test result configurations (optional)
+     * @param testPlanId Identifier of test plan which contains test results (optional)
+     * @param userIds Identifiers of users who set test results (optional)
+     * @param statusCodes List of status codes of test results (optional)
+     * @param automated If result must consist of only manual/automated test results (optional)
+     * @param testRunId Identifier of test run which contains test results (optional)
+     * @param skip Amount of items to be skipped (offset) (optional)
+     * @param take Amount of items to be taken (limit) (optional)
+     * @param orderBy SQL-like  ORDER BY statement (column1 ASC|DESC , column2 ASC|DESC) (optional)
+     * @param searchField Property name for searching (optional)
+     * @param searchValue Value for searching (optional)
+     * @return kotlin.collections.List<TestResultHistoryReportApiResult>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adaptersWorkItemsIdTestResultsHistoryGet(id: java.util.UUID, from: java.time.OffsetDateTime? = null, to: java.time.OffsetDateTime? = null, configurationIds: kotlin.collections.List<java.util.UUID>? = null, testPlanId: java.util.UUID? = null, userIds: kotlin.collections.List<java.util.UUID>? = null, statusCodes: kotlin.collections.List<kotlin.String>? = null, automated: kotlin.Boolean? = null, testRunId: java.util.UUID? = null, skip: kotlin.Int? = null, take: kotlin.Int? = null, orderBy: kotlin.String? = null, searchField: kotlin.String? = null, searchValue: kotlin.String? = null) : kotlin.collections.List<TestResultHistoryReportApiResult> {
+        val localVarResponse = adaptersWorkItemsIdTestResultsHistoryGetWithHttpInfo(id = id, from = from, to = to, configurationIds = configurationIds, testPlanId = testPlanId, userIds = userIds, statusCodes = statusCodes, automated = automated, testRunId = testRunId, skip = skip, take = take, orderBy = orderBy, searchField = searchField, searchValue = searchValue)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as kotlin.collections.List<TestResultHistoryReportApiResult>
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * GET /adapters/workItems/{id}/testResults/history
+     * Get test results history of work item
+     * 
+     * @param id 
+     * @param from Take results from this date (optional)
+     * @param to Take results until this date (optional)
+     * @param configurationIds Identifiers of test result configurations (optional)
+     * @param testPlanId Identifier of test plan which contains test results (optional)
+     * @param userIds Identifiers of users who set test results (optional)
+     * @param statusCodes List of status codes of test results (optional)
+     * @param automated If result must consist of only manual/automated test results (optional)
+     * @param testRunId Identifier of test run which contains test results (optional)
+     * @param skip Amount of items to be skipped (offset) (optional)
+     * @param take Amount of items to be taken (limit) (optional)
+     * @param orderBy SQL-like  ORDER BY statement (column1 ASC|DESC , column2 ASC|DESC) (optional)
+     * @param searchField Property name for searching (optional)
+     * @param searchValue Value for searching (optional)
+     * @return ApiResponse<kotlin.collections.List<TestResultHistoryReportApiResult>?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adaptersWorkItemsIdTestResultsHistoryGetWithHttpInfo(id: java.util.UUID, from: java.time.OffsetDateTime?, to: java.time.OffsetDateTime?, configurationIds: kotlin.collections.List<java.util.UUID>?, testPlanId: java.util.UUID?, userIds: kotlin.collections.List<java.util.UUID>?, statusCodes: kotlin.collections.List<kotlin.String>?, automated: kotlin.Boolean?, testRunId: java.util.UUID?, skip: kotlin.Int?, take: kotlin.Int?, orderBy: kotlin.String?, searchField: kotlin.String?, searchValue: kotlin.String?) : ApiResponse<kotlin.collections.List<TestResultHistoryReportApiResult>?> {
+        val localVariableConfig = adaptersWorkItemsIdTestResultsHistoryGetRequestConfig(id = id, from = from, to = to, configurationIds = configurationIds, testPlanId = testPlanId, userIds = userIds, statusCodes = statusCodes, automated = automated, testRunId = testRunId, skip = skip, take = take, orderBy = orderBy, searchField = searchField, searchValue = searchValue)
+
+        return request<Unit, kotlin.collections.List<TestResultHistoryReportApiResult>>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adaptersWorkItemsIdTestResultsHistoryGet
+     *
+     * @param id 
+     * @param from Take results from this date (optional)
+     * @param to Take results until this date (optional)
+     * @param configurationIds Identifiers of test result configurations (optional)
+     * @param testPlanId Identifier of test plan which contains test results (optional)
+     * @param userIds Identifiers of users who set test results (optional)
+     * @param statusCodes List of status codes of test results (optional)
+     * @param automated If result must consist of only manual/automated test results (optional)
+     * @param testRunId Identifier of test run which contains test results (optional)
+     * @param skip Amount of items to be skipped (offset) (optional)
+     * @param take Amount of items to be taken (limit) (optional)
+     * @param orderBy SQL-like  ORDER BY statement (column1 ASC|DESC , column2 ASC|DESC) (optional)
+     * @param searchField Property name for searching (optional)
+     * @param searchValue Value for searching (optional)
+     * @return RequestConfig
+     */
+    fun adaptersWorkItemsIdTestResultsHistoryGetRequestConfig(id: java.util.UUID, from: java.time.OffsetDateTime?, to: java.time.OffsetDateTime?, configurationIds: kotlin.collections.List<java.util.UUID>?, testPlanId: java.util.UUID?, userIds: kotlin.collections.List<java.util.UUID>?, statusCodes: kotlin.collections.List<kotlin.String>?, automated: kotlin.Boolean?, testRunId: java.util.UUID?, skip: kotlin.Int?, take: kotlin.Int?, orderBy: kotlin.String?, searchField: kotlin.String?, searchValue: kotlin.String?) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf<kotlin.String, kotlin.collections.List<kotlin.String>>()
+            .apply {
+                if (from != null) {
+                    put("from", listOf(parseDateToQueryString(from)))
+                }
+                if (to != null) {
+                    put("to", listOf(parseDateToQueryString(to)))
+                }
+                if (configurationIds != null) {
+                    put("configurationIds", toMultiValue(configurationIds.toList(), "multi"))
+                }
+                if (testPlanId != null) {
+                    put("testPlanId", listOf(testPlanId.toString()))
+                }
+                if (userIds != null) {
+                    put("userIds", toMultiValue(userIds.toList(), "multi"))
+                }
+                if (statusCodes != null) {
+                    put("statusCodes", toMultiValue(statusCodes.toList(), "multi"))
+                }
+                if (automated != null) {
+                    put("automated", listOf(automated.toString()))
+                }
+                if (testRunId != null) {
+                    put("testRunId", listOf(testRunId.toString()))
+                }
+                if (skip != null) {
+                    put("Skip", listOf(skip.toString()))
+                }
+                if (take != null) {
+                    put("Take", listOf(take.toString()))
+                }
+                if (orderBy != null) {
+                    put("OrderBy", listOf(orderBy.toString()))
+                }
+                if (searchField != null) {
+                    put("SearchField", listOf(searchField.toString()))
+                }
+                if (searchValue != null) {
+                    put("SearchValue", listOf(searchValue.toString()))
+                }
+            }
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/adapters/workItems/{id}/testResults/history".replace("{"+"id"+"}", encodeURIComponent(id.toString())),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
      * POST /adapters/workItems
      * Creates work item
      * 
@@ -203,6 +358,78 @@ open class WorkItemsApi(basePath: kotlin.String = defaultBasePath, client: Call.
 
         return RequestConfig(
             method = RequestMethod.POST,
+            path = "/adapters/workItems",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * PUT /adapters/workItems
+     * Updates work item
+     * 
+     * @param updateWorkItemApiModel  (optional)
+     * @return void
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adaptersWorkItemsPut(updateWorkItemApiModel: UpdateWorkItemApiModel? = null) : Unit {
+        val localVarResponse = adaptersWorkItemsPutWithHttpInfo(updateWorkItemApiModel = updateWorkItemApiModel)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> Unit
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * PUT /adapters/workItems
+     * Updates work item
+     * 
+     * @param updateWorkItemApiModel  (optional)
+     * @return ApiResponse<Unit?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adaptersWorkItemsPutWithHttpInfo(updateWorkItemApiModel: UpdateWorkItemApiModel?) : ApiResponse<Unit?> {
+        val localVariableConfig = adaptersWorkItemsPutRequestConfig(updateWorkItemApiModel = updateWorkItemApiModel)
+
+        return request<UpdateWorkItemApiModel, Unit>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adaptersWorkItemsPut
+     *
+     * @param updateWorkItemApiModel  (optional)
+     * @return RequestConfig
+     */
+    fun adaptersWorkItemsPutRequestConfig(updateWorkItemApiModel: UpdateWorkItemApiModel?) : RequestConfig<UpdateWorkItemApiModel> {
+        val localVariableBody = updateWorkItemApiModel
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Content-Type"] = "application/json"
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.PUT,
             path = "/adapters/workItems",
             query = localVariableQuery,
             headers = localVariableHeaders,

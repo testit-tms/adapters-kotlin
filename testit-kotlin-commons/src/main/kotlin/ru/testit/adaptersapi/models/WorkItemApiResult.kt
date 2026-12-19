@@ -19,6 +19,7 @@ import ru.testit.kotlin.adaptersapi.models.AttachmentModel
 import ru.testit.kotlin.adaptersapi.models.AutoTestModel
 import ru.testit.kotlin.adaptersapi.models.IterationModel
 import ru.testit.kotlin.adaptersapi.models.LinkModel
+import ru.testit.kotlin.adaptersapi.models.RelatedTestCaseApiModel
 import ru.testit.kotlin.adaptersapi.models.StepModel
 import ru.testit.kotlin.adaptersapi.models.TagModel
 import ru.testit.kotlin.adaptersapi.models.WorkItemEntityTypeApiModel
@@ -41,7 +42,7 @@ import com.squareup.moshi.JsonClass
  * @param duration Duration of the work item in milliseconds
  * @param state State of the work item
  * @param priority Priority level of the work item
- * @param isAutomated 
+ * @param isAutomated Indicates whether the work item is automated
  * @param attributes Set of custom attributes associated with the work item
  * @param tags Set of tags applied to the work item
  * @param sectionPreconditionSteps Set of section precondition steps that need to be executed before starting the work item steps
@@ -51,11 +52,13 @@ import com.squareup.moshi.JsonClass
  * @param postconditionSteps Set of postcondition steps that are executed after completing the main steps
  * @param iterations Associated iterations linked to the work item
  * @param autoTests Automated tests associated with the work item
+ * @param relatedWorkItems Set of related test cases linked to the work item.  If the current work item is manual test case, the field contains related auto test cases.  If the current work item is auto test case, the field contains related manual test cases.
  * @param attachments Files attached to the work item
  * @param links Set of links related to the work item
  * @param parameters Set of parameters related to the work item
  * @param isDeleted Indicates whether the work item is marked as deleted
  * @param description Description of the work item
+ * @param namespace Full namespace of the work item
  */
 
 
@@ -97,6 +100,7 @@ data class WorkItemApiResult (
     @Json(name = "priority")
     val priority: WorkItemPriorityApiModel,
 
+    /* Indicates whether the work item is automated */
     @Json(name = "isAutomated")
     val isAutomated: kotlin.Boolean,
 
@@ -136,6 +140,10 @@ data class WorkItemApiResult (
     @Json(name = "autoTests")
     val autoTests: kotlin.collections.List<AutoTestModel>,
 
+    /* Set of related test cases linked to the work item.  If the current work item is manual test case, the field contains related auto test cases.  If the current work item is auto test case, the field contains related manual test cases. */
+    @Json(name = "relatedWorkItems")
+    val relatedWorkItems: kotlin.collections.List<RelatedTestCaseApiModel>,
+
     /* Files attached to the work item */
     @Json(name = "attachments")
     val attachments: kotlin.collections.List<AttachmentModel>,
@@ -154,7 +162,11 @@ data class WorkItemApiResult (
 
     /* Description of the work item */
     @Json(name = "description")
-    val description: kotlin.String? = null
+    val description: kotlin.String? = null,
+
+    /* Full namespace of the work item */
+    @Json(name = "namespace")
+    val namespace: kotlin.String? = null
 
 ) {
 

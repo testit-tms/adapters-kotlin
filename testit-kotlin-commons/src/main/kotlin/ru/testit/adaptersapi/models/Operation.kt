@@ -32,7 +32,7 @@ import com.squareup.moshi.JsonClass
 data class Operation (
 
     @Json(name = "value")
-    val `value`: kotlin.Any? = null,
+    val `value`: kotlin.Any?,
 
     @Json(name = "path")
     val path: kotlin.String? = null,

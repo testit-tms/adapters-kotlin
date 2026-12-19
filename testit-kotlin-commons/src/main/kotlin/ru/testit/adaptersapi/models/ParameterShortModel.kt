@@ -24,6 +24,7 @@ import com.squareup.moshi.JsonClass
  *
  * @param id 
  * @param parameterKeyId 
+ * @param isDeleted Indicates that the parameter option is deleted
  * @param `value` Value of the parameter
  * @param name Key of the parameter
  * @param projectIds 
@@ -38,6 +39,10 @@ data class ParameterShortModel (
 
     @Json(name = "parameterKeyId")
     val parameterKeyId: java.util.UUID,
+
+    /* Indicates that the parameter option is deleted */
+    @Json(name = "isDeleted")
+    val isDeleted: kotlin.Boolean,
 
     /* Value of the parameter */
     @Json(name = "value")

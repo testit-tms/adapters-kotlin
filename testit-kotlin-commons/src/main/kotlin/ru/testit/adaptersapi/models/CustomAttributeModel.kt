@@ -27,7 +27,7 @@ import com.squareup.moshi.JsonClass
  * @param id Unique ID of the attribute.
  * @param type Type of the attribute.
  * @param options Collection of the attribute options.
- * @param targets Collection of the attribute targets.   Defines where the attribute can be used (e.g., TestCases, AutoTestCases, TestPlans).
+ * @param targets Collection of the attribute targets.      Defines where the attribute can be used (e.g., TestCases, AutoTestCases, TestPlans).
  * @param isReadOnly Indicates if the attribute is read-only.
  * @param isDeleted Indicates if the attribute is deleted.
  * @param isSystem Indicates if the attribute is system.
@@ -53,7 +53,7 @@ data class CustomAttributeModel (
     @Json(name = "options")
     val options: kotlin.collections.List<CustomAttributeOptionModel>,
 
-    /* Collection of the attribute targets.   Defines where the attribute can be used (e.g., TestCases, AutoTestCases, TestPlans). */
+    /* Collection of the attribute targets.      Defines where the attribute can be used (e.g., TestCases, AutoTestCases, TestPlans). */
     @Json(name = "targets")
     val targets: kotlin.collections.List<kotlin.String>,
 
