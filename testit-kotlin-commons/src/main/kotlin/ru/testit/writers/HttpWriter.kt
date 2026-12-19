@@ -6,14 +6,15 @@ import org.slf4j.LoggerFactory
 import ru.testit.clients.ApiClient
 import ru.testit.clients.ClientConfiguration
 import ru.testit.clients.Converter
+import ru.testit.kotlin.adaptersapi.infrastructure.ClientError
 import ru.testit.kotlin.adaptersapi.infrastructure.ClientException
+import ru.testit.kotlin.adaptersapi.infrastructure.ServerError
 import ru.testit.kotlin.adaptersapi.models.*
 import ru.testit.models.ClassContainer
 import ru.testit.models.ItemStatus
 import ru.testit.models.MainContainer
 import ru.testit.models.TestResultCommon
 import ru.testit.services.ResultStorage
-import java.util.Collections.addAll
 
 class HttpWriter(
     private val config: ClientConfiguration,
@@ -37,7 +38,17 @@ class HttpWriter(
             val existingId = resolveTestResultId(testResultCommon)
             if (existingId != null) {
                 testResults[testResultCommon.uuid!!] = existingId
+                // Sync-storage cut path: TMS gets InProgress only; Work X / writeTests finalize later.
                 if (testResultCommon.itemStatus == ItemStatus.INPROGRESS) {
+                    return
+                }
+                // create launch / filled run: finalize InProgress via POST (sets RunByUserId).
+                // PUT-only leaves RunByUserId null — happens when sync cut already used by another test.
+                if (isInProgressInTms(existingId)) {
+                    val model = Converter.testResultToAutoTestResultsForTestRunModel(
+                        testResultCommon, UUID.fromString(config.configurationId))
+                    val ids = apiClient.sendTestResults(config.testRunId, listOf(model))
+                    testResults[testResultCommon.uuid!!] = UUID.fromString(ids[0])
                     return
                 }
                 updateTestResult(existingId, testResultCommon, null, null)
@@ -50,19 +61,22 @@ class HttpWriter(
             LOGGER.debug("send result by testRunId: " + config.testRunId)
             val ids = apiClient.sendTestResults(config.testRunId, listOf(autoTestResultsForTestRunModel))
             testResults[testResultCommon.uuid!!] = UUID.fromString(ids[0])
+        } catch (e: ClientException) {
+            LOGGER.error(
+                "Can not write the autotest: {} body: {}",
+                e.message,
+                clientErrorBody(e),
+            )
         } catch (e: Exception) {
-            LOGGER.error("Can not write the autotest: {}", e.message)
-        }
-        catch (e: ClientException) {
-            LOGGER.error("Can not write the autotest: {}", e.message)
-            LOGGER.error("body: {}", e.response!!.getPrivateProperty("body"))
+            LOGGER.error("Can not write the autotest: {}", e.message, e)
         }
     }
 
-    fun <T : Any> T.getPrivateProperty(variableName: String): Any? {
-        return javaClass.getDeclaredField(variableName).let { field ->
-            field.isAccessible = true
-            return@let field.get(this)
+    private fun clientErrorBody(e: ClientException): Any? {
+        return when (val response = e.response) {
+            is ClientError<*> -> response.body
+            is ServerError<*> -> response.body
+            else -> null
         }
     }
 
@@ -111,8 +125,14 @@ class HttpWriter(
                 )
 
                 apiClient.updateAutoTest(autoTestUpdateApiModel)
+            } catch (e: ClientException) {
+                LOGGER.error(
+                    "Can not write the class: {} body: {}",
+                    e.message,
+                    clientErrorBody(e),
+                )
             } catch (e: Exception) {
-                LOGGER.error("Can not write the class: ${e.message}")
+                LOGGER.error("Can not write the class: {}", e.message, e)
             }
         }
     }
@@ -157,14 +177,26 @@ class HttpWriter(
                             beforeResultFinish,
                             afterResultFinish,
                         )
+                    } catch (e: ClientException) {
+                        LOGGER.error(
+                            "Can not update the autotest: {} body: {}",
+                            e.message,
+                            clientErrorBody(e),
+                        )
                     } catch (e: Exception) {
-                        LOGGER.error("Can not update the autotest: ${e.toString()}")
+                        LOGGER.error("Can not update the autotest: {}", e.toString(), e)
                     }
                 }
             }
         }
+    } catch (e: ClientException) {
+        LOGGER.error(
+            "Error during test writing: {} body: {}",
+            e.message,
+            clientErrorBody(e),
+        )
     } catch (e: Exception) {
-        LOGGER.error("Error during test writing: ${e.message}")
+        LOGGER.error("Error during test writing: {}", e.message, e)
     }
 
     private fun publishTestResultAtEnd(
@@ -234,6 +266,7 @@ class HttpWriter(
         if (autotest != null) {
             val autoTestUpdateApiModel = when {
                 beforeFinish != null && afterFinish != null -> {
+                    // Fixture/steps follow-up: do not refresh externalKey.
                     Converter.autoTestModelToAutoTestUpdateApiModel(
                         autotest, beforeFinish, afterFinish, autotest.isFlaky, testResult.layer)
                 }
@@ -241,7 +274,7 @@ class HttpWriter(
                     Converter.autoTestModelToAutoTestUpdateApiModel(
                         autoTestModel = autotest,
                         links = Converter.convertPutLinks(testResult.linkItems),
-                        externalKey = testResult.externalKey,
+                        externalKey = testResult.externalKey.takeIf { it.isNotBlank() },
                         isFlaky = autotest.isFlaky,
                         layer = testResult.layer,
                     )
@@ -260,6 +293,7 @@ class HttpWriter(
                 Converter.testResultToAutoTestPostModel(testResult, UUID.fromString(config.projectId)))
             if (beforeFinish != null && afterFinish != null) {
                 val created = apiClient.getAutoTestByExternalId(testResult.externalId!!)!!
+                // Fixture follow-up only: keep externalKey from create/TMS.
                 apiClient.updateAutoTest(Converter.autoTestModelToAutoTestUpdateApiModel(
                     created, beforeFinish, afterFinish, created.isFlaky, testResult.layer))
             }

@@ -39,7 +39,7 @@ class TestService (
         // var methodName: String = testCase.name.testName
         // why wildcart? Because in kotlin with gradle there is an issue with running
         // by test name in many notations
-        val externalKey = "\"$spaceName.$className.*"
+        val externalKey = "$spaceName.$className.*"
         val result = ru.testit.models.TestResultCommon(
             uuid = uuid,
             className = className,
