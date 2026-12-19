@@ -95,7 +95,7 @@ jobs:
       - name: Setup environment
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon -DdisableSign=true publishToMavenLocal
+          ./gradlew --no-daemon -DdisableSign=true publishToMavenLocal -PciPublishGroup=com.github.testit-tms.adapters-kotlin
           dotnet build --configuration Debug --property WarningLevel=0 api-validator-dotnet
           pip3 install testit-cli
       # --- create: empty AT library, then first full upload ---

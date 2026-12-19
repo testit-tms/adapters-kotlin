@@ -1,6 +1,6 @@
 import org.gradle.api.tasks.testing.logging.TestLogEvent
 
-group = "ru.testit"
+group = (findProperty("ciPublishGroup") as String?) ?: "ru.testit"
 version = "2.2.4"
 
 plugins {
