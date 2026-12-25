@@ -6,6 +6,7 @@ import ru.testit.kotlin.adaptersapi.apis.AttachmentsApi
 import ru.testit.kotlin.adaptersapi.apis.AutoTestsApi
 import ru.testit.kotlin.adaptersapi.apis.TestResultsApi
 import ru.testit.kotlin.adaptersapi.apis.TestRunsApi
+import okhttp3.OkHttpClient
 import ru.testit.kotlin.adaptersapi.infrastructure.ApiClient
 import ru.testit.kotlin.adaptersapi.infrastructure.ClientError
 import ru.testit.kotlin.adaptersapi.infrastructure.ClientException
@@ -39,13 +40,14 @@ class TmsApiClient(private val clientConfiguration: ClientConfiguration) : ru.te
     private val testResultsApi: TestResultsApi
 
     init {
-        testRunsApi = TestRunsApi(clientConfiguration.url)
+        val http = OkHttpClient.Builder().addInterceptor(TmsNetworkRetryInterceptor()).build()
+        testRunsApi = TestRunsApi(clientConfiguration.url, http)
         init(testRunsApi)
-        autoTestsApi = AutoTestsApi(clientConfiguration.url)
+        autoTestsApi = AutoTestsApi(clientConfiguration.url, http)
         init(autoTestsApi)
-        attachmentsApi = AttachmentsApi(clientConfiguration.url)
+        attachmentsApi = AttachmentsApi(clientConfiguration.url, http)
         init(attachmentsApi)
-        testResultsApi = TestResultsApi(clientConfiguration.url)
+        testResultsApi = TestResultsApi(clientConfiguration.url, http)
         init(testResultsApi)
     }
 

@@ -28,6 +28,7 @@ env:
   TMS_CONFIG_FILE: ${{ github.workspace }}/tms.config.json
   TMS_OVERWRITE_EXPECTED: false
   TMS_IMPORT_REALTIME: true
+  GITHUB_TOKEN: ${{ github.token }}
 
 concurrency:
   group: e2e-${{ github.repository }}-pr-${{ github.event.pull_request.number || github.run_id }}
@@ -141,7 +142,9 @@ jobs:
           echo "TMS_TEST_RUN_ID=$(<${{ env.TEMP_FILE }})" >> $GITHUB_ENV
       - name: Test (create)
         run: |
-          export SYNC_STORAGE_VERSION=$(grep -o 'VERSION_FLOOR = "[^"]*"' testit-kotlin-commons/src/main/kotlin/ru/testit/services/syncstorage/SyncStorageRunner.kt | cut -d'"' -f2)
+          FLOOR=$(grep -o 'VERSION_FLOOR = "[^"]*"' testit-kotlin-commons/src/main/kotlin/ru/testit/services/syncstorage/SyncStorageRunner.kt | cut -d'"' -f2)
+          export SYNC_STORAGE_VERSION=$(bash .github/scripts/resolve-sync-storage-version.sh "$FLOOR" | tr -d '\r' | tail -n1)
+          echo "Sync Storage floor=$FLOOR resolved=$SYNC_STORAGE_VERSION"
         
           cd kotlin-examples/kotest-adapter
           chmod +x ./gradlew
@@ -179,7 +182,9 @@ jobs:
       - name: Test importRealtime=false (update)
         run: |
           export TMS_IMPORT_REALTIME=false
-          export SYNC_STORAGE_VERSION=$(grep -o 'VERSION_FLOOR = "[^"]*"' testit-kotlin-commons/src/main/kotlin/ru/testit/services/syncstorage/SyncStorageRunner.kt | cut -d'"' -f2)
+          FLOOR=$(grep -o 'VERSION_FLOOR = "[^"]*"' testit-kotlin-commons/src/main/kotlin/ru/testit/services/syncstorage/SyncStorageRunner.kt | cut -d'"' -f2)
+          export SYNC_STORAGE_VERSION=$(bash .github/scripts/resolve-sync-storage-version.sh "$FLOOR" | tr -d '\r' | tail -n1)
+          echo "Sync Storage floor=$FLOOR resolved=$SYNC_STORAGE_VERSION"
         
           cd kotlin-examples/kotest-adapter
           chmod +x ./gradlew
