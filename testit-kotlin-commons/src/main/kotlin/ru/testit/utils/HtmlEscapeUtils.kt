@@ -15,7 +15,7 @@ object HtmlEscapeUtils {
     private val excludedPropertyNames = setOf("externalId", "autoTestExternalId")
     
     // Regex pattern to detect HTML tags that are not already escaped
-    private val htmlTagPattern = Regex("<\\S.*?(?:>|/>)")
+    private val htmlTagPattern = Regex("""<[a-zA-Z!/][^<>"']*(?:"[^"]*"[^<>"']*|'[^']*'[^<>"']*)*>""")
     
     // Regex patterns to escape only non-escaped characters
     private val lessThanPattern = Regex("<")
