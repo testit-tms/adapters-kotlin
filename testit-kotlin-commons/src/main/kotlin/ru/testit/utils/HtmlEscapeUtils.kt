@@ -12,21 +12,17 @@ import kotlin.reflect.jvm.isAccessible
  */
 object HtmlEscapeUtils {
     private const val NO_ESCAPE_HTML_ENV_VAR = "NO_ESCAPE_HTML"
+    private const val PYTHON_SPECIAL_TAGS = "module|lambda|listcomp|genexpr|setcomp|dictcomp|stdin|string"
     private val excludedPropertyNames = setOf("externalId", "autoTestExternalId")
     
-    // Regex pattern to detect HTML tags that are not already escaped
-    private val htmlTagPattern = Regex("<\\S.*?(?:>|/>)")
-    
-    // Regex patterns to escape only non-escaped characters
-    private val lessThanPattern = Regex("<")
-    private val greaterThanPattern = Regex(">")
+    private val htmlTagPattern = Regex(
+        """</?(?!(?:$PYTHON_SPECIAL_TAGS)\b)[a-zA-Z][a-zA-Z0-9:_-]*(?:\s+[a-zA-Z_:][-a-zA-Z0-9_:.]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*\s*/?>""",
+        RegexOption.IGNORE_CASE
+    )
 
     /**
      * Escapes HTML tags to prevent XSS attacks.
-     * First checks if the string contains HTML tags using regex pattern.
-     * Only performs escaping if HTML tags are detected.
-     * Escapes all < as \< and > as \> only if they are not already escaped.
-     * Uses regex with negative lookbehind to avoid double escaping.
+     * Escapes only matched HTML tags, preserving surrounding text.
      * 
      * @param text The text to escape
      * @return Escaped text or original text if no HTML tags found or null if input is null
@@ -36,16 +32,9 @@ object HtmlEscapeUtils {
             return null
         }
 
-        // First check if the string contains HTML tags
-        if (!htmlTagPattern.containsMatchIn(text)) {
-            return text // No HTML tags found, return original string
+        return htmlTagPattern.replace(text) { match ->
+            match.value.replace("<", "&lt;").replace(">", "&gt;")
         }
-
-        // Use regex with negative lookbehind to escape only non-escaped characters
-        var result = lessThanPattern.replace(text, "&lt;")
-        result = greaterThanPattern.replace(result, "&gt;")
-
-        return result
     }
 
     /**

@@ -1,7 +1,7 @@
 import org.gradle.api.tasks.testing.logging.TestLogEvent
 
 group = (findProperty("ciPublishGroup") as String?) ?: "ru.testit"
-version = "2.2.5"
+version = "2.2.6"
 
 plugins {
     kotlin("jvm") version "2.0.20"
