@@ -20,6 +20,19 @@ class HtmlEscapeUtilsTest {
     }
 
     @Test
+    fun `escapeHtmlTags should escape tags with quoted attributes containing angle brackets`() {
+        val input = "<a title=\"first > value\" data-label='second > value'>link</a>"
+        val expected = "&lt;a title=\"first &gt; value\" data-label='second &gt; value'&gt;link&lt;/a&gt;"
+        assertEquals(expected, HtmlEscapeUtils.escapeHtmlTags(input))
+    }
+
+    @Test
+    fun `escapeHtmlTags should leave numeric comparisons unchanged`() {
+        val input = "Expected <5> values"
+        assertEquals(input, HtmlEscapeUtils.escapeHtmlTags(input))
+    }
+
+    @Test
     fun `escapeHtmlTags should escape simple HTML tags`() {
         val input = "Hello <script>alert('xss')</script> World"
         val expected = "Hello &lt;script&gt;alert('xss')&lt;/script&gt; World"
