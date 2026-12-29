@@ -33,6 +33,13 @@ class HtmlEscapeUtilsTest {
     }
 
     @Test
+    fun `escapeHtmlTags should preserve non-tag text and traceback tokens`() {
+        val input = "in <module>: value < 10 and <b>bold</b> and value > 1"
+        val expected = "in <module>: value < 10 and &lt;b&gt;bold&lt;/b&gt; and value > 1"
+        assertEquals(expected, HtmlEscapeUtils.escapeHtmlTags(input))
+    }
+
+    @Test
     fun `escapeHtmlTags should escape simple HTML tags`() {
         val input = "Hello <script>alert('xss')</script> World"
         val expected = "Hello &lt;script&gt;alert('xss')&lt;/script&gt; World"
@@ -43,7 +50,7 @@ class HtmlEscapeUtilsTest {
     @Test
     fun `escapeHtmlTags should not double escape already escaped tags`() {
         val input = "Hello \\<script\\>alert('xss')\\</script\\> World"
-        val expected = "Hello \\&lt;script\\&gt;alert('xss')\\&lt;/script\\&gt; World"
+        val expected = input
         val result = HtmlEscapeUtils.escapeHtmlTags(input)
         assertEquals(expected, result) // Should remain unchanged
     }
